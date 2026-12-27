@@ -8,10 +8,10 @@ import type {
 } from './types';
 
 export const ASSETS = {
-  hero: '/illustrations/hero-couple-envelope.jpg',
-  javanese: '/illustrations/javanese-hijab-couple.jpg',
-  floral: '/illustrations/floral-garden-couple.jpg',
-  objects: '/illustrations/wedding-objects-collage.jpg',
+  hero: '/illustrations/hero-couple-envelope.webp',
+  javanese: '/illustrations/javanese-hijab-couple.webp',
+  floral: '/illustrations/floral-garden-couple.webp',
+  objects: '/illustrations/wedding-objects-collage.webp',
 } as const;
 
 export const TEMPLATES: TemplateItem[] = [

@@ -67,6 +67,11 @@ export interface GalleryItem {
   id: string;
   src: string;
   caption: string;
+  mimeType?: 'image/webp' | 'image/jpeg' | 'image/png';
+  originalSizeBytes?: number;
+  compressedSizeBytes?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface GuestItem {

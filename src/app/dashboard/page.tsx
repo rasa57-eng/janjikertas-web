@@ -30,6 +30,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { ADDONS, PACKAGES, TEMPLATES, formatIDR, sanitizeHttpUrl } from '@/lib/data';
+import { compressImageForUpload, formatBytes } from '@/lib/image-compression';
 import { useAppState } from '@/lib/store';
 import type { AccessMode, GuestItem, RsvpStatus, SessionMode } from '@/lib/types';
 import { Modal } from '@/components/Modal';
@@ -63,6 +64,7 @@ export default function DashboardPage() {
   const { state, updateState, addAuditLog, resetDemoState, toast } = useAppState();
   const [tab, setTab] = useState<DashTab>('ringkasan');
   const [editorDirty, setEditorDirty] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   // Guest CRM filters & modals
   const [guestQuery, setGuestQuery] = useState('');
@@ -131,36 +133,53 @@ export default function DashboardPage() {
     toast('Perubahan undangan tersimpan!', 'success');
   };
 
-  const handleMediaUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast('Format file harus JPG, PNG, atau WebP.', 'error');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast('Ukuran file maksimal 2 MB.', 'error');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const src = typeof reader.result === 'string' ? reader.result : '';
-      if (!src) return;
+
+    setIsCompressing(true);
+    try {
+      const result = await compressImageForUpload(file, {
+        maxDimension: 1400,
+        targetMaxBytes: 250 * 1024,
+        hardMaxBytes: 2 * 1024 * 1024,
+        maxInputBytes: 10 * 1024 * 1024,
+        preferredMime: 'image/webp',
+      });
+
       updateState((prev) => ({
         ...prev,
         media: {
           ...prev.media,
           gallery: [
             ...prev.media.gallery,
-            { id: `gal-${Date.now()}`, src, caption: file.name },
+            {
+              id: `gal-${Date.now()}`,
+              src: result.dataUrl,
+              caption: result.file.name,
+              mimeType: result.mimeType,
+              originalSizeBytes: result.originalSizeBytes,
+              compressedSizeBytes: result.compressedSizeBytes,
+              width: result.width,
+              height: result.height,
+            },
           ],
         },
       }));
-      addAuditLog(`Upload foto galeri: ${file.name}`);
-      toast('Foto berhasil ditambahkan ke galeri (DEMO).', 'success');
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+
+      addAuditLog(
+        `Upload foto terkompresi: ${result.file.name} (${formatBytes(result.originalSizeBytes)} → ${formatBytes(result.compressedSizeBytes)}, -${result.savedPercent}%)`
+      );
+      toast(
+        `Berhasil dikompres ke ${result.mimeType === 'image/webp' ? 'WebP' : 'JPEG'}: ${formatBytes(result.originalSizeBytes)} → ${formatBytes(result.compressedSizeBytes)} (hemat ${result.savedPercent}%)`,
+        'success'
+      );
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Gagal mengompresi foto.', 'error');
+    } finally {
+      setIsCompressing(false);
+    }
   };
 
   const handleAddGuest = (e: React.FormEvent) => {
@@ -841,23 +860,44 @@ export default function DashboardPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h1 className="font-display font-bold text-2xl">Media &amp; Galeri</h1>
-                  <p className="text-xs text-ink/70">JPG, PNG, WebP · Maks. 2 MB (simulasi lokal).</p>
+                  <p className="text-xs text-ink/70">
+                    Input maks. 10 MB (JPG/PNG/WebP) · Otomatis dikompres di browser ke <strong>WebP ≤ 250 KB</strong> (maks. 1400px).
+                  </p>
                 </div>
-                <label className="nb-btn bg-butter px-4 py-2 text-sm cursor-pointer">
+                <label
+                  className={`nb-btn bg-butter px-4 py-2 text-sm ${
+                    isCompressing ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                  }`}
+                >
                   <Upload className="w-4 h-4" />
-                  Upload Foto
+                  {isCompressing ? 'Mengompres...' : 'Upload Foto'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleMediaUpload}
+                    disabled={isCompressing}
                     className="sr-only"
                   />
                 </label>
               </div>
 
+              <div className="nb-card-sm bg-sky/25 p-3.5 text-xs text-ink/85">
+                <strong>Catatan Produksi:</strong> File biner hasil kompresi WebP sebaiknya disimpan di{' '}
+                <strong>Supabase Storage</strong> atau <strong>Cloudflare R2</strong>, lalu path &amp;
+                metadata ukuran (<code>mime_type</code>, <code>size_bytes</code>) dicatat di tabel{' '}
+                <code>public.media_assets</code>.
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {state.media.gallery.map((item) => {
                   const isCover = state.media.coverPhoto === item.src;
+                  const savedPct =
+                    item.originalSizeBytes && item.compressedSizeBytes
+                      ? Math.max(
+                          0,
+                          Math.round((1 - item.compressedSizeBytes / item.originalSizeBytes) * 100)
+                        )
+                      : null;
                   return (
                     <div key={item.id} className="nb-card bg-white overflow-hidden">
                       <img
@@ -867,6 +907,14 @@ export default function DashboardPage() {
                       />
                       <div className="p-3 space-y-2">
                         <div className="text-xs font-semibold truncate">{item.caption}</div>
+                        {item.originalSizeBytes && item.compressedSizeBytes && (
+                          <div className="text-[10px] font-semibold px-2 py-1 rounded border border-ink bg-mint/45">
+                            {formatBytes(item.originalSizeBytes)} →{' '}
+                            {formatBytes(item.compressedSizeBytes)}
+                            {savedPct !== null ? ` (-${savedPct}%)` : ''}
+                            {item.width && item.height ? ` · ${item.width}×${item.height}` : ''}
+                          </div>
+                        )}
                         <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
