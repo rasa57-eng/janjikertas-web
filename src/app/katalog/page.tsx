@@ -53,6 +53,30 @@ export default function CatalogPage() {
           </p>
         </div>
 
+        {/* Migrated Original Scrapbook Template */}
+        <div className="nb-card bg-butter p-4 sm:p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src="/templates/scrapbook/img-01.webp"
+              alt="Playful Vintage Scrapbook"
+              className="w-20 h-16 object-cover rounded-lg border-2 border-ink bg-white shrink-0"
+            />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display font-bold text-lg">Playful Vintage Scrapbook</h2>
+                <span className="nb-sticker bg-mint text-[10px]">Baru Dimigrasi</span>
+              </div>
+              <p className="text-xs text-ink/80 mt-0.5">
+                UI asli dipertahankan 100%, gambar dikonversi ke WebP, &amp; RSVP terhubung ke API Next.js (tanpa Google Sheets).
+              </p>
+            </div>
+          </div>
+          <Link href="/scrapbook" className="nb-btn bg-tomato text-white px-5 py-2.5 text-sm shrink-0">
+            <Eye className="w-4 h-4" />
+            Buka Undangan
+          </Link>
+        </div>
+
         {/* Filters */}
         <div className="nb-card bg-white p-4 sm:p-5 mb-8 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
