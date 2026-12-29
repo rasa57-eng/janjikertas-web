@@ -311,31 +311,27 @@ function OrderContent() {
 
             {step === 3 && (
               <div className="nb-card bg-white p-6 space-y-5">
-                <h2 className="font-display font-bold text-xl">Metode Pembayaran (DEMO)</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    { id: 'qris', label: 'QRIS Instan' },
-                    { id: 'va_bca', label: 'Virtual Account BCA' },
-                    { id: 'ewallet', label: 'GoPay / OVO / ShopeePay' },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setPaymentMethod(m.id as 'qris' | 'va_bca' | 'ewallet')}
-                      className={`nb-card-sm p-3 text-xs font-display font-bold ${
-                        paymentMethod === m.id ? 'bg-butter' : 'bg-paper'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display font-bold text-xl">Konfirmasi Pesanan</h2>
+                  <span className="nb-sticker bg-softpaper text-ink/75">Payment Nonaktif</span>
+                </div>
+
+                <div className="nb-card-sm bg-butter/55 p-4 text-xs space-y-1.5">
+                  <p className="font-display font-bold text-sm">
+                    Pembayaran online sedang dinonaktifkan sementara
+                  </p>
+                  <p className="text-ink/80 leading-relaxed">
+                    Integrasi payment gateway (Midtrans) belum diaktifkan. Pesanan akan disimpan
+                    sebagai <strong>DEMO / Konfirmasi Manual</strong> agar Anda dapat langsung
+                    mencoba Dashboard Workspace.
+                  </p>
                 </div>
 
                 <div className="nb-card-sm bg-sky/30 p-3.5 text-xs flex items-start gap-2">
                   <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    Harga dihitung ulang di server (<code>/api/orders</code>). Webhook produksi
-                    tersedia di <code>/api/webhooks/midtrans</code> dengan verifikasi SHA-512.
+                    Perhitungan paket &amp; diskon promo tetap diverifikasi di server (
+                    <code>/api/orders</code>).
                   </span>
                 </div>
 
@@ -354,7 +350,7 @@ function OrderContent() {
                     onClick={handleConfirm}
                     className="nb-btn bg-tomato text-white px-6 py-3 text-sm"
                   >
-                    {submitting ? 'Memproses...' : `Konfirmasi Pesanan (${formatIDR(total)})`}
+                    {submitting ? 'Memproses...' : `Simpan Pesanan DEMO (${formatIDR(total)})`}
                   </button>
                 </div>
               </div>
