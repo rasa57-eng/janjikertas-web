@@ -18,14 +18,17 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { TEMPLATES, formatDateID, sanitizeHttpUrl } from '@/lib/data';
+import { DEFAULT_STATE, TEMPLATES, formatDateID, sanitizeHttpUrl } from '@/lib/data';
 import { useAppState } from '@/lib/store';
 import { Modal } from '@/components/Modal';
 
 function PreviewContent() {
   const params = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
-  const { state, updateState, toast } = useAppState();
+  const { state: userState, updateState, toast } = useAppState();
+
+  const isUserMode = searchParams.get('mode') === 'user';
+  const state = isUserMode ? userState : DEFAULT_STATE;
 
   const template =
     TEMPLATES.find((t) => t.slug === params.slug) ?? TEMPLATES[0];
@@ -270,12 +273,18 @@ function PreviewContent() {
       <div className="sticky top-0 z-30 border-b-2 border-ink bg-paper/95 backdrop-blur-sm px-4 py-2.5">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Link href="/katalog" className="nb-btn-sm bg-white px-3 py-1.5 text-xs">
+            <Link
+              href={isUserMode ? '/dashboard' : '/katalog'}
+              className="nb-btn-sm bg-white px-3 py-1.5 text-xs"
+            >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Katalog
+              {isUserMode ? 'Dashboard' : 'Katalog'}
             </Link>
+            <span className={`nb-sticker text-[10px] ${isUserMode ? 'bg-mint' : 'bg-butter'}`}>
+              {isUserMode ? 'Undangan Anda' : 'Preview Template'}
+            </span>
             <span className="text-xs font-display font-bold hidden sm:inline">
-              Preview: {template.name} ({template.code})
+              {template.name} ({template.code})
             </span>
           </div>
 

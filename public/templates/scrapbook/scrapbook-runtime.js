@@ -168,9 +168,11 @@ showGuestLink: false,
 requireGuestId: false
 };
 
-/* Sinkronisasi otomatis dengan Editor Dashboard JanjiKertas (localStorage) */
+/* Sinkronisasi otomatis dengan Editor Dashboard JanjiKertas HANYA saat ?mode=user */
 try {
-  const rawState = window.localStorage.getItem('janjikertas_next_state_v1');
+  const params = new URLSearchParams(window.location.search);
+  const isUserPreview = params.get('mode') === 'user';
+  const rawState = isUserPreview ? window.localStorage.getItem('janjikertas_next_state_v1') : null;
   if (rawState) {
     const parsed = JSON.parse(rawState);
     const inv = parsed && parsed.invitation;

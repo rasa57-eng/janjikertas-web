@@ -223,7 +223,7 @@ export default function DashboardPage() {
   const buildWaLink = (guest: GuestItem) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://janjikertas.demo';
     const basePath = activeTemplate.slug === 'scrapbook' ? '/scrapbook' : `/preview/${activeTemplate.slug}`;
-    const personalLink = `${origin}${basePath}?to=${encodeURIComponent(guest.name)}&v=${encodeURIComponent(guest.variantId)}`;
+    const personalLink = `${origin}${basePath}?mode=user&to=${encodeURIComponent(guest.name)}&v=${encodeURIComponent(guest.variantId)}`;
     const text = state.waTemplate
       .replaceAll('{nama}', guest.name)
       .replaceAll('{link}', personalLink);
@@ -251,7 +251,7 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-2">
           <Link
-            href={activeTemplate.slug === 'scrapbook' ? '/scrapbook' : `/preview/${activeTemplate.slug}`}
+            href={activeTemplate.slug === 'scrapbook' ? '/scrapbook?mode=user' : `/preview/${activeTemplate.slug}?mode=user`}
             className="nb-btn-sm bg-mint px-3 py-1.5 text-xs"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -1228,7 +1228,11 @@ export default function DashboardPage() {
                         <p className="text-xs text-ink/70">{v.description}</p>
                       </div>
                       <Link
-                        href={`/preview/${activeTemplate.slug}?v=${v.id}`}
+                        href={
+                          activeTemplate.slug === 'scrapbook'
+                            ? `/scrapbook?mode=user&v=${v.id}`
+                            : `/preview/${activeTemplate.slug}?mode=user&v=${v.id}`
+                        }
                         className="nb-btn-sm bg-mint px-3 py-1.5 text-xs"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
