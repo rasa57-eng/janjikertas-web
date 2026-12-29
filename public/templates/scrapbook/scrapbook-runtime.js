@@ -168,6 +168,82 @@ showGuestLink: false,
 requireGuestId: false
 };
 
+/* Sinkronisasi otomatis dengan Editor Dashboard JanjiKertas (localStorage) */
+try {
+  const rawState = window.localStorage.getItem('janjikertas_next_state_v1');
+  if (rawState) {
+    const parsed = JSON.parse(rawState);
+    const inv = parsed && parsed.invitation;
+    if (inv) {
+      // Pada markup asli template Scrapbook, slot groom* menampilkan mempelai wanita & bride* mempelai pria
+      if (inv.brideName) WEDDING_CONFIG.groomFull = inv.brideName;
+      if (inv.brideNick) WEDDING_CONFIG.groomNick = inv.brideNick;
+      if (inv.brideChildOrder) WEDDING_CONFIG.groomNickHandle = inv.brideChildOrder;
+      if (inv.showParents === false) {
+        WEDDING_CONFIG.groomParents = '';
+        WEDDING_CONFIG.brideParents = '';
+      } else {
+        if (inv.brideFather || inv.brideMother) {
+          WEDDING_CONFIG.groomParents = 'dari ' + [inv.brideFather, inv.brideMother].filter(Boolean).join(' & ');
+        }
+        if (inv.groomFather || inv.groomMother) {
+          WEDDING_CONFIG.brideParents = 'dari ' + [inv.groomFather, inv.groomMother].filter(Boolean).join(' & ');
+        }
+      }
+
+      if (inv.groomName) WEDDING_CONFIG.brideFull = inv.groomName;
+      if (inv.groomNick) WEDDING_CONFIG.brideNick = inv.groomNick;
+      if (inv.groomChildOrder) WEDDING_CONFIG.brideNickHandle = inv.groomChildOrder;
+
+      if (inv.quote) {
+        WEDDING_CONFIG.quoteText = inv.quote;
+      }
+
+      if (inv.dateISO) {
+        WEDDING_CONFIG.weddingDateISO = inv.dateISO + 'T08:00:00+07:00';
+        try {
+          const dt = new Date(inv.dateISO + 'T08:00:00+07:00');
+          WEDDING_CONFIG.eventDateDisplay = new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(dt);
+          const fullDate = new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(dt);
+          WEDDING_CONFIG.akadDate = fullDate;
+          WEDDING_CONFIG.resepsiDate = fullDate;
+        } catch (e) {}
+      }
+
+      if (inv.akadTime) WEDDING_CONFIG.akadTime = inv.akadTime;
+      if (inv.akadVenue || inv.address) {
+        WEDDING_CONFIG.akadLocation = [inv.akadVenue, inv.address].filter(Boolean).join(' — ');
+      }
+      if (inv.resepsiTime) WEDDING_CONFIG.resepsiTime = inv.resepsiTime;
+      if (inv.resepsiVenue || inv.address) {
+        WEDDING_CONFIG.resepsiLocation = [inv.resepsiVenue, inv.address].filter(Boolean).join(' — ');
+      }
+      if (inv.address) WEDDING_CONFIG.giftAddress = inv.address;
+
+      if (inv.bankName && inv.bankNumber) {
+        WEDDING_CONFIG.giftAccounts = [
+          {
+            bank: 'Bank ' + inv.bankName,
+            number: inv.bankNumber,
+            holder: 'a.n. ' + (inv.bankHolder || inv.brideName || 'Mempelai')
+          }
+        ];
+      }
+    }
+  }
+} catch (err) {
+  console.warn('Gagal menyinkronkan data Editor ke Scrapbook:', err);
+}
+
 const STORAGE_KEY = 'vintage_wedding_wishes_v1';
 
 /* Safe localStorage helpers */
