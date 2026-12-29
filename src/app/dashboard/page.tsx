@@ -222,7 +222,8 @@ export default function DashboardPage() {
 
   const buildWaLink = (guest: GuestItem) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://janjikertas.demo';
-    const personalLink = `${origin}/preview/${activeTemplate.slug}?to=${encodeURIComponent(guest.name)}&v=${encodeURIComponent(guest.variantId)}`;
+    const basePath = activeTemplate.slug === 'scrapbook' ? '/scrapbook' : `/preview/${activeTemplate.slug}`;
+    const personalLink = `${origin}${basePath}?to=${encodeURIComponent(guest.name)}&v=${encodeURIComponent(guest.variantId)}`;
     const text = state.waTemplate
       .replaceAll('{nama}', guest.name)
       .replaceAll('{link}', personalLink);
@@ -250,7 +251,7 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-2">
           <Link
-            href={`/preview/${activeTemplate.slug}`}
+            href={activeTemplate.slug === 'scrapbook' ? '/scrapbook' : `/preview/${activeTemplate.slug}`}
             className="nb-btn-sm bg-mint px-3 py-1.5 text-xs"
           >
             <Eye className="w-3.5 h-3.5" />

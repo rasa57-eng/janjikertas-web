@@ -207,6 +207,22 @@ export const TEMPLATES: TemplateItem[] = [
     hasHijabToggle: true,
     tagline: 'Rapi, lapang, dan nyaman di semua layar.',
   },
+  {
+    id: 'tpl-13',
+    slug: 'scrapbook',
+    code: 'JK-13',
+    name: 'Playful Vintage Scrapbook',
+    category: 'Illustrated',
+    color: 'Butter',
+    badges: ['New'],
+    bg: '#FFF8EC',
+    accent: '#F05A42',
+    secondary: '#F5D66E',
+    image: '/templates/scrapbook/img-01.webp',
+    styleNote: 'Scrapbook Kolase Hangat & Klasik',
+    hasHijabToggle: false,
+    tagline: 'Desain kolase vintage scrapbook dengan timeline organik & galeri polaroid.',
+  },
 ];
 
 // Business Rule #1: HANYA DUA PAKET (Platinum DIHAPUS)
